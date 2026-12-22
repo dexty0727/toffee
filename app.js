@@ -9,12 +9,16 @@ const an=w=>(/^[aeiou]/.test(w)?'an ':'a ')+w;
 
 /* ---------- saved on this phone only ---------- */
 const KEY='toffee.v1';
-let S={name:'',sayAs:'',voice:'',rate:.9,choices:3,rest:20,stars:0,stickers:[],stats:{},scarf:'#E8336D',mic:''};
+let S={name:'',sayAs:'',voice:'',rate:.9,choices:3,rest:20,stars:0,stickers:[],stats:{},scarf:'#E8336D',mic:'',pup:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const paint=()=>{$('#starN').textContent=S.stars;document.documentElement.style.setProperty('--scarf',S.scarf)};
 const star=(n=1)=>{S.stars+=n;save();paint()};
 const who=()=>S.sayAs||S.name;
+const PLAIN={name:'Toffee',fur:'toffee',ears:'floppy',tail:'curl',marks:'plain',wear:'scarf'};
+const mine=()=>({...PLAIN,...S.pup});
+const pal=()=>mine().name;
+const named=t=>t.replaceAll('Toffee',pal());
 
 /* ---------- icons and Toffee ---------- */
 const I={
@@ -24,28 +28,53 @@ const I={
  mic:'<svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>',
  ear:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
  pen:'<svg viewBox="0 0 24 24"><path d="M3 21l1.500-6L16 3.500a2 2 0 0 1 3 0l1.500 1.500a2 2 0 0 1 0 3L9 19.500z" fill="#FFB800" stroke="#3B1F4A" stroke-width="1.600" stroke-linejoin="round"/><path d="M3 21l1.500-6L9 19.500z" fill="#3B1F4A"/></svg>',
+ brush:'<svg viewBox="0 0 24 24"><path d="M20.500 3.500c-1.500-1.500-8 4-10.500 7l3.500 3.500c3-2.500 8.500-9 7-10.500z" fill="#FFB800"/><path d="M9 11.500c-4 0-3.500 5-7 6 3.500 4 10.500 2.500 10.500-2.500z" fill="#E8336D"/></svg>',
  prev:'<svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg>'};
-const PUP=`<svg class="pup" viewBox="0 0 240 262" aria-hidden="true">
+/* every puppy is drawn from parts: see PARTS in data.js for the choices */
+const EARS={
+ floppy:'<path d="M76 46C34 38 8 92 22 142 32 168 62 156 64 122 65 98 70 74 84 56z" fill="E1"/><path d="M164 46c42-8 68 46 54 96-10 26-40 14-42-20-1-24-6-48-20-66z" fill="E2"/>',
+ round:'<circle cx="64" cy="44" r="27" fill="E1"/><circle cx="64" cy="46" r="14" fill="#FFC2B8"/><circle cx="176" cy="44" r="27" fill="E2"/><circle cx="176" cy="46" r="14" fill="#FFC2B8"/>',
+ fold:'<path d="M60 74C48 40 52 18 64 12 82 18 96 32 102 44z" fill="E1"/><path d="M64 12C40 16 30 34 34 54 50 52 68 38 64 12z" fill="E2"/><path d="M180 74c12-34 8-56-4-62-18 6-32 20-38 32z" fill="E1"/><path d="M176 12c24 4 34 22 30 42-16-2-34-16-30-42z" fill="E2"/>',
+ curly:'<g fill="E1"><circle cx="60" cy="62" r="20"/><circle cx="44" cy="84" r="20"/><circle cx="40" cy="110" r="21"/><circle cx="50" cy="134" r="19"/></g><g fill="E2"><circle cx="180" cy="62" r="20"/><circle cx="196" cy="84" r="20"/><circle cx="200" cy="110" r="21"/><circle cx="190" cy="134" r="19"/></g>'};
+const TAILS={
+ curl:'<path d="M162 214C206 220 226 188 208 168 192 152 172 170 187 182" fill="none" stroke="SH" stroke-width="17" stroke-linecap="round"/>',
+ fluffy:'<path d="M160 216C186 224 196 206 194 188" fill="none" stroke="SH" stroke-width="16" stroke-linecap="round"/><g fill="SH"><circle cx="196" cy="186" r="17"/><circle cx="212" cy="170" r="17"/><circle cx="198" cy="156" r="16"/></g><circle cx="205" cy="160" r="13" fill="#FFF0D6"/>',
+ bobble:'<circle cx="184" cy="210" r="19" fill="SH"/><circle cx="189" cy="204" r="8" fill="#FFF0D6" opacity=".7"/>',
+ long:'<path d="M162 216C196 226 214 206 216 150" fill="none" stroke="SH" stroke-width="15" stroke-linecap="round"/><path d="M216 166V150" stroke="#FFF0D6" stroke-width="15" stroke-linecap="round"/>'};
+const WEAR={
+ scarf:'<path d="M68 150Q120 184 172 150L176 164Q120 202 64 164z" fill="var(--scarf)"/><path d="M92 176l-14 34 20-8 12 14 4-34z" fill="var(--scarf)"/><g fill="#fff" opacity=".85"><circle cx="86" cy="167" r="4"/><circle cx="108" cy="177" r="4"/><circle cx="134" cy="177" r="4"/><circle cx="156" cy="167" r="4"/><circle cx="96" cy="193" r="4"/></g>',
+ bow:'<g fill="var(--scarf)" stroke="#3B1F4A" stroke-opacity=".25" stroke-width="2"><path d="M116 172 80 154q-8 18 0 36z"/><path d="M124 172l36-18q8 18 0 36z"/><circle cx="120" cy="172" r="10"/></g>',
+ collar:'<path d="M68 152Q120 186 172 152L175 163Q120 199 65 163z" fill="var(--scarf)"/><circle cx="120" cy="190" r="12" fill="#FFC93C" stroke="#D98E00" stroke-width="2"/><path d="M120 182l2.500 5 5.500.6-4 3.800 1 5.500-5-2.800-5 2.800 1-5.500-4-3.800 5.500-.6z" fill="#fff"/>',
+ cape:'<path d="M70 152Q120 182 170 152L172 162Q120 194 68 162z" fill="var(--scarf)"/><circle cx="120" cy="177" r="9" fill="#FFC93C" stroke="#D98E00" stroke-width="2"/>'};
+function drawPup(p){const f=PARTS.fur.find(x=>x[0]===p.fur)||PARTS.fur[0],[,,C,SH,E1,E2]=f,has=(o,k,d)=>o[k]||o[d];
+ const tint=t=>t.replaceAll('"E1"',`"${E1}"`).replaceAll('"E2"',`"${E2}"`).replaceAll('"SH"',`"${SH}"`);
+ return `<svg class="pup" viewBox="0 0 240 262" aria-hidden="true">
 <ellipse cx="120" cy="254" rx="78" ry="8" fill="#3B1F4A" opacity=".18"/>
-<g class="tail"><path d="M162 214C206 220 226 188 208 168 192 152 172 170 187 182" fill="none" stroke="#A9612F" stroke-width="17" stroke-linecap="round"/></g>
-<ellipse cx="120" cy="200" rx="58" ry="53" fill="#C98247"/><path d="M160 162a58 53 0 0 1-72 85 70 66 0 0 0 72-85z" fill="#A9612F" opacity=".55"/>
+<g class="tail">${tint(has(TAILS,p.tail,'curl'))}</g>
+${p.wear==='cape'?'<path d="M72 158Q30 206 34 246 60 238 78 248L162 248Q182 238 206 246 210 206 168 158z" fill="var(--scarf)"/><path d="M72 158Q30 206 34 246 44 242 54 242 52 204 84 170z" fill="#000" opacity=".12"/>':''}
+<ellipse cx="120" cy="200" rx="58" ry="53" fill="${C}"/><path d="M160 162a58 53 0 0 1-72 85 70 66 0 0 0 72-85z" fill="${SH}" opacity=".55"/>
+${p.marks==='spots'?`<g fill="${E1}" opacity=".85"><ellipse cx="78" cy="206" rx="9" ry="12"/><ellipse cx="160" cy="214" rx="10" ry="9"/><circle cx="86" cy="230" r="6"/></g>`:''}
 <ellipse cx="117" cy="212" rx="33" ry="37" fill="#FFF0D6"/>
-<ellipse cx="86" cy="246" rx="26" ry="13" fill="#C98247"/><ellipse cx="154" cy="246" rx="26" ry="13" fill="#B8713A"/>
-<path d="M78 184Q58 204 72 222" fill="none" stroke="#C98247" stroke-width="21" stroke-linecap="round"/>
-<g class="armR"><path d="M163 184Q182 204 168 222" fill="none" stroke="#B8713A" stroke-width="21" stroke-linecap="round"/></g>
-<path d="M68 150Q120 184 172 150L176 164Q120 202 64 164z" fill="var(--scarf)"/><path d="M92 176l-14 34 20-8 12 14 4-34z" fill="var(--scarf)"/>
-<g fill="#fff" opacity=".85"><circle cx="86" cy="167" r="4"/><circle cx="108" cy="177" r="4"/><circle cx="134" cy="177" r="4"/><circle cx="156" cy="167" r="4"/><circle cx="96" cy="193" r="4"/></g>
-<g class="head"><ellipse cx="120" cy="95" rx="70" ry="63" fill="#C98247"/>
-<path d="M104 35Q100 16 114 20 112 8 126 14 140 14 134 36z" fill="#C98247"/>
+${p.marks==='star'?'<path d="M117 200l6 12 13 2-9.500 9 2.500 13-12-6-12 6 2.500-13-9.500-9 13-2z" fill="#FFB800"/>':''}
+<ellipse cx="86" cy="246" rx="26" ry="13" fill="${C}"/><ellipse cx="154" cy="246" rx="26" ry="13" fill="${SH}"/>
+<path d="M78 184Q58 204 72 222" fill="none" stroke="${C}" stroke-width="21" stroke-linecap="round"/>
+<g class="armR"><path d="M163 184Q182 204 168 222" fill="none" stroke="${SH}" stroke-width="21" stroke-linecap="round"/></g>
+${has(WEAR,p.wear,'scarf')}
+<g class="head">${p.ears==='round'||p.ears==='fold'?`<g class="ears">${tint(EARS[p.ears])}</g>`:''}<ellipse cx="120" cy="95" rx="70" ry="63" fill="${C}"/>
+<path d="M104 35Q100 16 114 20 112 8 126 14 140 14 134 36z" fill="${C}"/>
 <path d="M120 36C104 58 103 78 104 96h32c1-18 0-38-16-60z" fill="#FFF0D6"/>
+${p.marks==='patch'?`<ellipse cx="149" cy="85" rx="25" ry="28" fill="${E1}"/><ellipse cx="149" cy="87" rx="15" ry="18" fill="#FFF0D6"/>`:''}
+${p.marks==='spots'?`<g fill="${E1}" opacity=".85"><ellipse cx="82" cy="60" rx="9" ry="7"/><circle cx="160" cy="58" r="7"/><circle cx="172" cy="72" r="4"/></g>`:''}
 <ellipse cx="120" cy="118" rx="40" ry="29" fill="#FFF0D6"/>
-<g class="ears"><path d="M76 46C34 38 8 92 22 142 32 168 62 156 64 122 65 98 70 74 84 56z" fill="#6E3B1E"/><path d="M164 46c42-8 68 46 54 96-10 26-40 14-42-20-1-24-6-48-20-66z" fill="#5C2F17"/></g>
+${p.ears==='round'||p.ears==='fold'?'':`<g class="ears">${tint(has(EARS,p.ears,'floppy'))}</g>`}
 <g class="eyes"><ellipse cx="91" cy="87" rx="11" ry="14" fill="#3B1F4A"/><ellipse cx="149" cy="87" rx="11" ry="14" fill="#3B1F4A"/><circle cx="95" cy="81" r="4.500" fill="#fff"/><circle cx="153" cy="81" r="4.500" fill="#fff"/><circle cx="88" cy="93" r="2" fill="#fff"/><circle cx="146" cy="93" r="2" fill="#fff"/></g>
 <g class="shut" fill="none" stroke="#3B1F4A" stroke-width="5" stroke-linecap="round"><path d="M80 88q11 9 22 0M138 88q11 9 22 0"/></g>
 <ellipse cx="74" cy="112" rx="10" ry="6" fill="#FF8A8A" opacity=".6"/><ellipse cx="166" cy="112" rx="10" ry="6" fill="#FF8A8A" opacity=".6"/>
 <g class="mouth"><path d="M103 121h34q-1 23-17 23t-17-23z" fill="#8C1F3F"/><ellipse cx="120" cy="138" rx="9" ry="5" fill="#FF8A9B"/></g>
 <path d="M100 119q10 10 20 0 10 10 20 0" fill="none" stroke="#3B1F4A" stroke-width="4" stroke-linecap="round"/>
-<path d="M107 102q13-7 26 0 0 14-13 16-13-2-13-16z" fill="#3B1F4A"/><ellipse cx="115" cy="105" rx="4" ry="2" fill="#fff" opacity=".7"/></g></svg>`;
+<path d="M107 102q13-7 26 0 0 14-13 16-13-2-13-16z" fill="#3B1F4A"/><ellipse cx="115" cy="105" rx="4" ry="2" fill="#fff" opacity=".7"/></g></svg>`}
+/* used inside templates: always the puppy as it is right now */
+const PUP={toString:()=>drawPup(mine())};
 const MOODS=['talk','happy','listen','dance','spin','sleep'];
 const pup=m=>{document.body.classList.remove(...MOODS);if(m)document.body.classList.add(m)};
 
@@ -130,10 +159,10 @@ async function giveSticker(){
 /* ---------- moving between screens ---------- */
 const TABS=[['home','Home',I.home],['abc','ABC','<b>Aa</b>'],['num','123','<b>12</b>'],['rhymes','Rhymes',I.note],['quiz','Quiz',I.ask]];
 $('#tabs').innerHTML=TABS.map(t=>`<button data-go="${t[0]}">${t[2]}${t[1]}</button>`).join('');
-const BG={home:'#FFC93C',abc:'#FF8F6E',num:'#5CCBBE',rhymes:'#B79BEA',quiz:'#FF8FB3',colours:'#FFE08A',shapes:'#9CC9FF',animals:'#B9DE7C',trace:'#FFB86B',music:'#7C5CC4',stickers:'#FFA98F'};
-const NAME={home:'Toffee',abc:'Letters',num:'Numbers',rhymes:'Rhymes',quiz:'Quiz',colours:'Colours',shapes:'Shapes',animals:'Animals',trace:'Trace',music:'Music',stickers:'My stickers'};
+const BG={home:'#FFC93C',abc:'#FF8F6E',num:'#5CCBBE',rhymes:'#B79BEA',quiz:'#FF8FB3',colours:'#FFE08A',shapes:'#9CC9FF',animals:'#B9DE7C',trace:'#FFB86B',music:'#7C5CC4',stickers:'#FFA98F',build:'#7ED6C9'};
+const NAME={home:'Toffee',abc:'Letters',num:'Numbers',rhymes:'Rhymes',quiz:'Quiz',colours:'Colours',shapes:'Shapes',animals:'Animals',trace:'Trace',music:'Music',stickers:'My stickers',build:'My puppy'};
 let here='home';
-function go(id,arg){stopEars();hush();pup('');here=id;setBg(BG[id]);$('#title').textContent=NAME[id];
+function go(id,arg){stopEars();hush();pup('');here=id;setBg(BG[id]);$('#title').textContent=named(NAME[id]);
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));view.scrollTop=0;SCREENS[id](arg)}
 function setBg(c){document.documentElement.style.setProperty('--bg',c);$('meta[name=theme-color]').content=c}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sfx.pop();go(b.dataset.go,b.dataset.arg)}});
@@ -154,7 +183,7 @@ const SCREENS={
    <g><rect x="46" y="190" width="12" height="54" rx="4" fill="#8A5230"/><circle cx="52" cy="172" r="32" fill="#3E9A52"/><path d="M52 140a32 32 0 0 1 0 64 40 40 0 0 0 0-64z" fill="#2f7a3d"/><circle cx="40" cy="166" r="5" fill="#E5322D"/><circle cx="58" cy="184" r="5" fill="#E5322D"/><circle cx="60" cy="158" r="5" fill="#E5322D"/></g>
    <g><path d="M318 262v-46l34-26 34 26v46z" fill="#E8336D"/><path d="M310 220l42-34 42 34-6 8-36-29-36 29z" fill="#8C1F3F"/><path d="M338 262v-22a14 14 0 0 1 28 0v22z" fill="#3B1F4A"/></g>
    <path d="M-20 288Q100 262 220 280T420 272V330H-20z" fill="#4FA85B"/></svg>
-   <div class="bub" id="bub" aria-live="polite">Tap me, ${esc(S.name)}!</div><button class="big" id="toffee" aria-label="Play with Toffee">${PUP}</button></div>
+   <div class="bub" id="bub" aria-live="polite">Tap me, ${esc(S.name)}!</div><button class="big" id="toffee" aria-label="Play with your puppy">${PUP}</button><button class="dress" data-go="build" aria-label="Change my puppy">${I.brush}Puppy</button></div>
    <div class="tiles">${T.map(t=>`<button data-go="${t[0]}"><svg viewBox="0 0 48 42">${t[2]}</svg>${t[1]}</button>`).join('')}</div>`;
   const L=[['Hee hee! That tickles!','happy'],['Watch me spin!','spin'],["Let's dance!",'dance'],['Can you hop like a bunny?','happy'],['Can you roar like a lion?','talk'],['Can you touch your toes?','talk'],
    ['Can you flap like a bird?','dance'],['Can you clap three times?','happy'],['You are my best friend, #!','happy'],['Give me a high five, #!','happy'],['Can you stand on one leg?','dance'],['What did you eat today? I like bones!','talk']];
@@ -175,8 +204,8 @@ const SCREENS={
   swipe($('#card'),d=>go('num',n+d));say(`This is number ${NUM[n]}. Tap ${n===1?'the '+one:'the '+many} and count with me!`)},
 
  rhymes(i){
-  if(i==null){view.innerHTML=`<div class="grid pick">${RHYMES.map((r,k)=>`<button data-go="rhymes" data-arg="${k}" style="background:${r.c};color:#fff;font-size:19px"><span class="em">${r.p}</span>${r.t}</button>`).join('')}</div>`+foot('<div class="bub">Pick a rhyme and dance with me!</div>');say('Pick a rhyme, and dance with me!');return}
-  const r=RHYMES[i];setBg(r.c);$('#title').textContent=r.t;
+  if(i==null){view.innerHTML=`<div class="grid pick">${RHYMES.map((r,k)=>`<button data-go="rhymes" data-arg="${k}" style="background:${r.c};color:#fff;font-size:19px"><span class="em">${r.p}</span>${esc(named(r.t))}</button>`).join('')}</div>`+foot('<div class="bub">Pick a rhyme and dance with me!</div>');say('Pick a rhyme, and dance with me!');return}
+  const R=RHYMES[i],r={...R,t:named(R.t),l:R.l.map(x=>[x[0],named(x[1])])};setBg(r.c);$('#title').textContent=r.t;
   view.innerHTML=`<div class="rh"><div class="act" id="act">${r.p}</div><p id="line">${esc(r.t)}</p>${PUP}<div class="bar">${r.l.map(()=>'<i></i>').join('')}</div></div>
    <div class="foot"><div><button class="btn" data-go="rhymes">All rhymes</button><button class="btn dark" data-go="rhymes" data-arg="${i}">${I.ear}Again</button></div></div>`;
   (async()=>{const alive=()=>here==='rhymes';let b=0;const beat=()=>{if(!alive()||!view.querySelector('#line')||view.dataset.r!==id)return clearInterval(t);const f=SCALE[r.n[b%8]];tone(f,0,.4,'triangle',.07);if(b%2===0)tone(f/2,0,.5,'sine',.09);b++};
@@ -187,8 +216,8 @@ const SCREENS={
    clearInterval(t);say(`Lovely dancing, ${who()}! Shall we do it again?`,{mood:'happy'})})()},
 
  colours(){
-  view.innerHTML=`<div class="grid c5">${COLOURS.map((c,i)=>`<button data-i="${i}" style="background:${c[1]};color:${['white','yellow','pink','orange'].includes(c[0])?'#3B1F4A':'#fff'};font-size:20px">${cap(c[0])}</button>`).join('')}</div>`+foot('<div class="bub" id="bub">Tap a colour to paint my scarf!</div>');
-  say('Tap a colour, and paint my scarf!');$$('.grid button').forEach(b=>b.onclick=()=>{const c=COLOURS[b.dataset.i];S.scarf=c[1];save();paint();sfx.pop();boing(b);$('#bub').innerHTML=`${cap(c[0])}, like ${c[2]} <span style="font-size:30px">${c[3]}</span>`;say(`${c[0]}! ${c[0]}, like ${c[2]}.`)})},
+  view.innerHTML=`<div class="grid c5">${COLOURS.map((c,i)=>`<button data-i="${i}" style="background:${c[1]};color:${['white','yellow','pink','orange'].includes(c[0])?'#3B1F4A':'#fff'};font-size:20px">${cap(c[0])}</button>`).join('')}</div>`+foot(`<div class="bub" id="bub">Tap a colour to paint my ${mine().wear}!</div>`);
+  say(`Tap a colour, and paint my ${mine().wear}!`);$$('.grid button').forEach(b=>b.onclick=()=>{const c=COLOURS[b.dataset.i];S.scarf=c[1];save();paint();sfx.pop();boing(b);$('#bub').innerHTML=`${cap(c[0])}, like ${c[2]} <span style="font-size:30px">${c[3]}</span>`;say(`${c[0]}! ${c[0]}, like ${c[2]}.`)})},
 
  shapes(){const C=['#E5322D','#2478E5','#17A398','#8344C9','#FFB800','#E8336D','#FF8A1F','#2FA84F'];
   view.innerHTML=`<div class="grid c4">${SHAPES.map((s,i)=>`<button data-i="${i}"><svg viewBox="0 0 100 100" fill="${C[i]}">${s[2]}</svg>${cap(s[0])}</button>`).join('')}</div>`+foot('<div class="bub" id="bub">Tap a shape!</div>');
@@ -234,6 +263,30 @@ const arrows=(id,i)=>`<button class="arrow prev" data-go="${id}" data-arg="${i-1
 function swipe(el,f){let x=null,y;el.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{if(x==null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.500)f(dx<0?1:-1)})}
 async function practise(w){const b=$('#mic');if(b.classList.contains('on'))return stopEars();micOn(b,true);const r=await listen([{t:w,ok:true}]);if(!b.isConnected)return;micOn(b,false);
  if(r.i===0)return cheer(`You said ${w}!`);if(r.why==='stop')return;say(r.why==='dead'||r.why==='net'?`My ears are sleepy. Say it with me. ${w}!`:`Good try! Say it with me. ${w}!`)}
+
+/* ---------- build a puppy ---------- */
+SCREENS.build=(part='fur')=>{
+ if(!S.pup){S.pup={...PLAIN};save();say(`Hello ${who()}! Let's make your very own puppy! What colour shall I be?`,{mood:'happy'})}
+ else say(PARTS.ask[part]);
+ const TAB=[['fur','Fur'],['ears','Ears'],['tail','Tail'],['marks','Spots'],['wear','Wear']];
+ view.innerHTML=`<div class="stage" id="stage">${PUP}</div><div class="parts">${TAB.map(t=>`<button data-go="build" data-arg="${t[0]}" class="${t[0]===part?'on':''}">${t[1]}</button>`).join('')}</div>
+  <div class="picks"></div><div class="foot"><div><button class="btn" id="dice">Surprise!</button><button class="btn dark" id="named">Name me</button></div></div>`;
+ const list=()=>{const m=mine();$('.picks').innerHTML=PARTS[part].map(o=>`<button data-v="${o[0]}" aria-label="${o[1]}" class="${m[part]===o[0]?'on':''}">${drawPup({...m,[part]:o[0]})}</button>`).join('')
+   +(part==='wear'?COLOURS.filter(c=>['red','yellow','green','purple'].includes(c[0])).map(c=>`<button class="dab ${S.scarf===c[1]?'on':''}" data-c="${c[1]}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join(''):'')};
+ const show=()=>{$('#stage').innerHTML=String(PUP);boing($('#stage').firstElementChild);list()};list();
+ $('.picks').onclick=e=>{const b=e.target.closest('button');if(!b)return;sfx.pop();if(b.dataset.c){S.scarf=b.dataset.c;save();paint();show();say(`${cap(b.getAttribute('aria-label'))}! I love it!`,{mood:'happy'});return}
+  S.pup={...mine(),[part]:b.dataset.v};save();show();say(`${b.getAttribute('aria-label')}! ${rnd(['I love it!','So cool!','Woof woof!','Look at me!','Hee hee!'])}`,{mood:'happy'})};
+ $('#dice').onclick=()=>{sfx.ding();const p=mine();for(const k of ['fur','ears','tail','marks','wear'])p[k]=rnd(PARTS[k])[0];S.pup=p;S.scarf=rnd(COLOURS.slice(0,7))[1];save();paint();show();say('Ta da! Look at me now!',{mood:'dance'})};
+ $('#named').onclick=()=>{sfx.pop();namePup()}};
+function namePup(){hush();pup('');view.innerHTML=`<div class="stage small">${PUP}</div><div class="names">${PARTS.names.map(n=>`<button class="${n===pal()?'on':''}">${n}</button>`).join('')}</div>
+  <div class="own"><input id="ownName" maxlength="14" autocomplete="off" autocapitalize="words" placeholder="Or type a name" aria-label="Type a puppy name"><button class="btn dark" id="useName">OK</button></div>
+  <div class="foot"><div><button class="btn" data-go="build">Back</button>${canHear()?`<button class="btn dark" id="mic">${I.mic}<span>Say a name</span></button>`:''}</div></div>`;
+ say(`What is my name, ${who()}?`);
+ const pick=async n=>{n=n.replace(/[^\p{L}\p{N} '-]/gu,'').trim().slice(0,14);if(!n)return;S.pup={...mine(),name:cap(n)};save();await cheer(`Hello! I am ${cap(n)}!`);if(here==='build'){go('home');say(`I am ${pal()}! Let's play, ${who()}!`,{mood:'dance'})}};
+ $$('.names button').forEach(b=>b.onclick=()=>pick(b.textContent));$('#useName').onclick=()=>pick($('#ownName').value);$('#ownName').onkeydown=e=>{if(e.key==='Enter')pick(e.target.value)};
+ const m=$('#mic');if(m)m.onclick=async()=>{if(m.classList.contains('on'))return stopEars();micOn(m,true);const r=await listen(PARTS.names.map(t=>({t})));if(!m.isConnected)return;micOn(m,false);
+  if(r.why==='stop')return;const n=r.i>=0?PARTS.names[r.i]:r.why==='unsure'?r.heard.trim().split(/\s+/).slice(-1)[0]:'';if(!n)return say(r.why==='dead'||r.why==='net'?'My ears are sleepy. Tap a name!':"I didn't hear you. Say my name, nice and loud!");
+  $('#ownName').value=cap(n).slice(0,14);say(`${cap(n)}! Is that my name? Tap OK, or say it again!`)}}
 
 /* ---------- quiz ---------- */
 const others=(pool,not,n)=>mix(pool.filter(x=>!not(x))).slice(0,n);
@@ -281,18 +334,18 @@ function grown(first){stopEars();hush();const st=Object.entries(S.stats),L={colo
  over.className='form';over.innerHTML=first?`<div style="text-align:center">${PUP}</div><h2>Hi, I'm Toffee!</h2><p>A grown-up can type the name that I should cheer for. It stays on this phone.</p>
   <label>Child's first name<input id="fName" autocomplete="off" autocapitalize="words" maxlength="20"></label><button class="btn dark" id="ok">Start playing</button>`
  :`<h2>For grown-ups</h2><div class="two"><label>Child's name<input id="fName" maxlength="20" autocomplete="off" value="${esc(S.name)}"></label><label>Say it like<input id="fSay" maxlength="40" autocomplete="off" placeholder="Spell the sound" value="${esc(S.sayAs)}"></label></div>
-  <label>Toffee's voice<select id="fVoice"><option value="">Automatic</option>${voices().map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
+  <label>Puppy's name<input id="fPup" maxlength="14" autocomplete="off" value="${esc(pal())}"></label><label>Puppy's voice<select id="fVoice"><option value="">Automatic</option>${voices().map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
   <div class="two"><label>Talking speed<select id="fRate">${[[.75,'Slow'],[.9,'Normal'],[1.05,'Fast']].map(r=>`<option value="${r[0]}" ${r[0]===S.rate?'selected':''}>${r[1]}</option>`).join('')}</select></label>
   <label>Quiz choices<select id="fCh">${[2,3,4].map(r=>`<option ${r===S.choices?'selected':''}>${r}</option>`).join('')}</select></label></div>
   <label>Break time after<select id="fRest">${[[10,'10 minutes'],[20,'20 minutes'],[30,'30 minutes'],[0,'Never']].map(r=>`<option value="${r[0]}" ${r[0]===S.rest?'selected':''}>${r[1]}</option>`).join('')}</select></label>
   <button class="btn" id="test">${I.ear}Test the voice</button>
   <h3>Right first time</h3>${st.length?`<div class="prog">${st.map(([k,v])=>`<span>${L[k]}</span><div><i style="width:${v[0]/v[1]*100}%"></i></div><span>${v[0]} of ${v[1]}</span>`).join('')}</div>`:'<p>Play a quiz and the results show up here.</p>'}
-  <h3>Spoken answers</h3><p>${!SR?'This browser cannot listen, so the quiz uses tapping only.':S.mic&&S.mic!=='ok'?'The microphone was blocked. Open this page in Safari, tap Say it, and allow the microphone and speech recognition. If it stops in the home screen app, close the app fully and open it again.':'Tap Say it in the quiz, then speak. Allow the microphone and speech recognition when the phone asks.'} The phone's own speech service turns the voice into text, and it may send the sound to its maker to do that. Toffee keeps no recordings.</p>
+  <h3>Spoken answers</h3><p>${!SR?'This browser cannot listen, so the quiz uses tapping only.':S.mic&&S.mic!=='ok'?'The microphone was blocked. Open this page in Safari, tap Say it, and allow the microphone and speech recognition. If it stops in the home screen app, close the app fully and open it again.':'Tap Say it in the quiz, then speak. Allow the microphone and speech recognition when the phone asks.'} The phone's own speech service turns the voice into text, and it may send the sound to its maker to do that. This app keeps no recordings.</p>
   <button class="btn dark" id="ok">Done</button><button class="btn" id="wipe" style="background:none;text-decoration:underline">Start over: clear stars and stickers</button>`;
  over.hidden=false;over.scrollTop=0;
- const take=()=>{S.name=$('#fName').value.trim()||S.name||'Superstar';if(!first){S.sayAs=$('#fSay').value.trim();S.voice=$('#fVoice').value;S.rate=+$('#fRate').value;S.choices=+$('#fCh').value;S.rest=+$('#fRest').value}save()};
- $('#ok').onclick=()=>{take();shut();go('home');say(`Hello ${who()}! I am Toffee. Let's play!`,{mood:'happy'})};
- if(first)return;$('#test').onclick=()=>{take();say(`Amazing, ${who()}! I am Toffee.`)};
+ const take=()=>{S.name=$('#fName').value.trim()||S.name||'Superstar';if(!first){S.pup={...mine(),name:$('#fPup').value.trim()||pal()};S.sayAs=$('#fSay').value.trim();S.voice=$('#fVoice').value;S.rate=+$('#fRate').value;S.choices=+$('#fCh').value;S.rest=+$('#fRest').value}save()};
+ $('#ok').onclick=()=>{take();shut();if(!S.pup)return go('build');go('home');say(`Hello ${who()}! I am ${pal()}. Let's play!`,{mood:'happy'})};
+ if(first)return;$('#test').onclick=()=>{take();say(`Amazing, ${who()}! I am ${pal()}.`)};
  $('#wipe').onclick=e=>{if(e.target.dataset.sure){S.stars=0;S.stickers=[];S.stats={};save();paint();grown()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to clear everything'}}}
 function hold(b,f){let t;const off=()=>{clearTimeout(t);b.classList.remove('hold')};b.addEventListener('pointerdown',()=>{b.classList.add('hold');t=setTimeout(()=>{off();f()},1500)});['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,off));b.addEventListener('contextmenu',e=>e.preventDefault())}
 hold($('#gear'),()=>grown());$('#gear').addEventListener('click',()=>{if(over.hidden)$('#title').textContent='Hold the lock'});
@@ -300,12 +353,12 @@ $('#stars').onclick=()=>{sfx.pop();go('stickers')};
 
 /* gentle break reminder, counted only while the app is on screen */
 let played=0;setInterval(()=>{if(document.hidden||!over.hidden)return;played+=5;if(S.rest&&played>=S.rest*60){played=0;nap()}},5000);
-function nap(){stopEars();go('home');over.style.setProperty('--o','#8E7CC3');over.innerHTML=`<h2>Toffee is sleepy</h2>${PUP}<p>Time for a break. Have a stretch and a drink of water!</p><button class="btn" id="more">Grown-ups: hold to play more</button>`;over.hidden=false;
+function nap(){stopEars();go('home');over.style.setProperty('--o','#8E7CC3');over.innerHTML=`<h2>${esc(pal())} is sleepy</h2>${PUP}<p>Time for a break. Have a stretch and a drink of water!</p><button class="btn" id="more">Grown-ups: hold to play more</button>`;over.hidden=false;
  say(`I am sleepy, ${who()}. Let's have a little rest. See you soon!`,{hold:true}).then(()=>{if($('#more'))pup('sleep')});hold($('#more'),()=>{shut();go('home')})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopEars();hush();pup('')}});
 
 /* ---------- start ---------- */
 paint();session('playback');if(synth){synth.getVoices();synth.onvoiceschanged=()=>{}}
 if(!S.name)grown(true);
-else{setBg(BG.home);over.innerHTML=`<h2>Hello, ${esc(S.name)}!</h2>${PUP}<button class="btn dark" id="ok">Tap to play</button>`;over.hidden=false;over.onclick=()=>{shut();go('home');say(`Hello ${who()}! Let's play!`,{mood:'happy'})}}
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+else{setBg(BG.home);over.innerHTML=`<h2>Hello, ${esc(S.name)}!</h2>${PUP}<button class="btn dark" id="ok">Tap to play</button>`;over.hidden=false;over.onclick=()=>{shut();if(!S.pup)return go('build');go('home');say(`Hello ${who()}! Let's play!`,{mood:'happy'})}}
+if('serviceWorker'in navigator&&location.protocol==='https:'){const old=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(old&&!over.hidden&&$('#ok')&&!$('#fName'))location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}

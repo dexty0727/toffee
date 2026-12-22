@@ -75,3 +75,14 @@ const HEAR = {a:['ay','eh','hey'],b:['bee','be'],c:['see','sea'],d:['dee','the']
  airplane:['plane','aeroplane','aircraft'],bicycle:['bike','cycle'],rabbit:['bunny'],boat:['ship','sail boat'],flower:['sunflower'],rooster:['chicken','cock'],
  circle:['round'],diamond:['kite'],oval:['egg'],car:['cars'],cat:['kitty'],bear:['teddy'],turtle:['tortoise'],whale:['wail'],'ice cream':['icecream'],
  shoes:['shoe'],socks:['sock'],bee:['b','be'],sheep:['lamb'],cow:['cows'],orange:['oranges'],fish:['fishes'],juice:['jews'],sun:['son'],train:['choo choo'],'yo-yo':['yoyo','yo yo']};
+
+/* build a puppy. fur: [id, spoken name, main colour, shade, first ear, second ear] */
+const PARTS={
+ fur:[['toffee','Toffee brown','#C98247','#A9612F','#6E3B1E','#5C2F17'],['honey','Honey gold','#F2B544','#D9922B','#B8691C','#9E5614'],['cocoa','Chocolate','#8A5638','#6E3F26','#4A2817','#3D2012'],['cream','Vanilla cream','#F6DDB4','#E3C08C','#C9955C','#B58049'],
+  ['smoke','Cloudy grey','#A9A6B0','#8B8794','#5F5A6B','#514C5C'],['mint','Minty green','#7FD1A6','#5BB588','#2F8560','#27724F'],['berry','Strawberry pink','#FF9DBB','#EB7A9E','#C2416D','#A8335B'],['grape','Grape purple','#B08BE0','#926BC8','#643E9E','#55328A']],
+ ears:[['floppy','Floppy ears'],['round','Teddy ears'],['fold','Folded ears'],['curly','Curly ears']],
+ tail:[['curl','A curly tail'],['fluffy','A fluffy tail'],['bobble','A little bobble tail'],['long','A long waggy tail']],
+ marks:[['plain','No spots'],['spots','Lots of spots'],['patch','A pirate eye patch'],['star','A star tummy']],
+ wear:[['scarf','A spotty scarf'],['bow','A big bow'],['collar','A shiny collar'],['cape','A super cape']],
+ names:['Toffee','Mango','Pickle','Coco','Sunny','Noodle','Pepper','Button'],
+ ask:{fur:'What colour shall I be?',ears:'Pick my ears!',tail:'Pick my tail, wag wag!',marks:'Do you want me to have spots?',wear:'What shall I wear?'}};
