@@ -74,10 +74,11 @@ const HEAR = {a:['ay','eh','hey'],b:['bee','be'],c:['see','sea'],d:['dee','the']
  one:['won','1'],two:['to','too','2'],three:['tree','free','3'],four:['for','fore','4'],five:['5'],six:['sicks','6'],seven:['7'],eight:['ate','8'],nine:['9'],ten:['10','tin'],
  airplane:['plane','aeroplane','aircraft'],bicycle:['bike','cycle'],rabbit:['bunny'],boat:['ship','sail boat'],flower:['sunflower'],rooster:['chicken','cock'],
  circle:['round'],diamond:['kite'],oval:['egg'],car:['cars'],cat:['kitty'],bear:['teddy'],turtle:['tortoise'],whale:['wail'],'ice cream':['icecream'],
- shoes:['shoe'],socks:['sock'],bee:['b','be'],sheep:['lamb'],cow:['cows'],orange:['oranges'],fish:['fishes'],juice:['jews'],sun:['son'],train:['choo choo'],'yo-yo':['yoyo','yo yo']};
+ shoes:['shoe'],socks:['sock'],bee:['b','be'],sheep:['lamb'],cow:['cows'],orange:['oranges'],fish:['fishes'],juice:['jews'],sun:['son'],train:['choo choo'],couch:['sofa','coach'],present:['gift'],basket:['picnic'],'yo-yo':['yoyo','yo yo']};
 
 /* build a puppy. fur: [id, spoken name, main colour, shade, first ear, second ear] */
 const PARTS={
+ look:[['toon','Cartoon me'],['soft','Cuddly me']],
  fur:[['toffee','Toffee brown','#C98247','#A9612F','#6E3B1E','#5C2F17'],['honey','Honey gold','#F2B544','#D9922B','#B8691C','#9E5614'],['cocoa','Chocolate','#8A5638','#6E3F26','#4A2817','#3D2012'],['cream','Vanilla cream','#F6DDB4','#E3C08C','#C9955C','#B58049'],
   ['smoke','Cloudy grey','#A9A6B0','#8B8794','#5F5A6B','#514C5C'],['mint','Minty green','#7FD1A6','#5BB588','#2F8560','#27724F'],['berry','Strawberry pink','#FF9DBB','#EB7A9E','#C2416D','#A8335B'],['grape','Grape purple','#B08BE0','#926BC8','#643E9E','#55328A']],
  ears:[['floppy','Floppy ears'],['round','Teddy ears'],['fold','Folded ears'],['curly','Curly ears']],
@@ -85,4 +86,13 @@ const PARTS={
  marks:[['plain','No spots'],['spots','Lots of spots'],['patch','A pirate eye patch'],['star','A star tummy']],
  wear:[['scarf','A spotty scarf'],['bow','A big bow'],['collar','A shiny collar'],['cape','A super cape']],
  names:['Toffee','Mango','Pickle','Coco','Sunny','Noodle','Pepper','Button'],
- ask:{fur:'What colour shall I be?',ears:'Pick my ears!',tail:'Pick my tail, wag wag!',marks:'Do you want me to have spots?',wear:'What shall I wear?'}};
+ ask:{look:'Which me do you like best?',fur:'What colour shall I be?',ears:'Pick my ears!',tail:'Pick my tail, wag wag!',marks:'Do you want me to have spots?',wear:'What shall I wear?'}};
+
+/* pretend games */
+const MOVES=['Dance like a robot!','Dance like a wiggly worm!','Stomp like an elephant!','Flap like a chicken!','Dance like jelly!','Spin like a leaf!','March like a soldier!','Hop like a frog!'];
+/* hide and seek: [name, picture, clue] */
+const SPOTS=[['tree','🌳','something tall, with leaves'],['box','📦','something you can put toys in'],['house','🏠','something with a door'],['car','🚗','something with wheels'],['umbrella','☂️','something for rainy days'],
+ ['couch','🛋️','something soft to sit on'],['basket','🧺','something for a picnic'],['present','🎁','something for a birthday'],['tent','⛺','something for camping'],['boat','⛵','something that floats']];
+/* cafe: [one, many, picture] and the customers */
+const FOOD=[['apple','apples','🍎'],['banana','bananas','🍌'],['strawberry','strawberries','🍓'],['cookie','cookies','🍪'],['carrot','carrots','🥕'],['egg','eggs','🥚'],['donut','donuts','🍩'],['sandwich','sandwiches','🥪']];
+const GUESTS=[['Mister Bear','🐻'],['Lady Lion','🦁'],['Captain Frog','🐸'],['Miss Bunny','🐰'],['Doctor Owl','🦉'],['Little Pig','🐷'],['Chef Panda','🐼'],['Granny Koala','🐨']];

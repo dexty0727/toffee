@@ -15,7 +15,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const paint=()=>{$('#starN').textContent=S.stars;document.documentElement.style.setProperty('--scarf',S.scarf)};
 const star=(n=1)=>{S.stars+=n;save();paint()};
 const who=()=>S.sayAs||S.name;
-const PLAIN={name:'Toffee',fur:'toffee',ears:'floppy',tail:'curl',marks:'plain',wear:'scarf'};
+const PLAIN={name:'Toffee',fur:'toffee',ears:'floppy',tail:'curl',marks:'plain',wear:'scarf',look:'toon'};
 const mine=()=>({...PLAIN,...S.pup});
 const pal=()=>mine().name;
 const named=t=>t.replaceAll('Toffee',pal());
@@ -28,6 +28,7 @@ const I={
  mic:'<svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>',
  ear:'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
  pen:'<svg viewBox="0 0 24 24"><path d="M3 21l1.500-6L16 3.500a2 2 0 0 1 3 0l1.500 1.500a2 2 0 0 1 0 3L9 19.500z" fill="#FFB800" stroke="#3B1F4A" stroke-width="1.600" stroke-linejoin="round"/><path d="M3 21l1.500-6L9 19.500z" fill="#3B1F4A"/></svg>',
+ ball:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFD21F"/><path d="M2 12a10 10 0 0 1 20 0q-10-6-20 0z" fill="#fff"/><path d="M12 2l3 6-3 4-3-4z" fill="#17A398"/></svg>',
  brush:'<svg viewBox="0 0 24 24"><path d="M20.500 3.500c-1.500-1.500-8 4-10.500 7l3.500 3.500c3-2.500 8.500-9 7-10.500z" fill="#FFB800"/><path d="M9 11.500c-4 0-3.500 5-7 6 3.500 4 10.500 2.500 10.500-2.500z" fill="#E8336D"/></svg>',
  prev:'<svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg>',next:'<svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg>'};
 /* every puppy is drawn from parts: see PARTS in data.js for the choices */
@@ -46,8 +47,50 @@ const WEAR={
  bow:'<g fill="var(--scarf)" stroke="#3B1F4A" stroke-opacity=".25" stroke-width="2"><path d="M116 172 80 154q-8 18 0 36z"/><path d="M124 172l36-18q8 18 0 36z"/><circle cx="120" cy="172" r="10"/></g>',
  collar:'<path d="M68 152Q120 186 172 152L175 163Q120 199 65 163z" fill="var(--scarf)"/><circle cx="120" cy="190" r="12" fill="#FFC93C" stroke="#D98E00" stroke-width="2"/><path d="M120 182l2.500 5 5.500.6-4 3.800 1 5.500-5-2.800-5 2.800 1-5.500-4-3.800 5.500-.6z" fill="#fff"/>',
  cape:'<path d="M70 152Q120 182 170 152L172 162Q120 194 68 162z" fill="var(--scarf)"/><circle cx="120" cy="177" r="9" fill="#FFC93C" stroke="#D98E00" stroke-width="2"/>'};
+/* the cartoon look: thick outlines, noodle legs, stitched patches, odd eyes and a cherry nose */
+const O='#3B1F4A';
+const noodle=(d,c,w=12)=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w+9}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const puffs=(a,c)=>`<g fill="${O}">${a.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]+4.5}"/>`).join('')}</g><g fill="${c}">${a.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${p[2]}"/>`).join('')}</g>`;
+const patch=(x,y,w,h,a,c)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect width="${w}" height="${h}" rx="5" fill="${c}"/><rect x="3" y="3" width="${w-6}" height="${h-6}" rx="3" fill="none" stroke="#FFF0D6" stroke-width="2" stroke-dasharray="5 4"/></g>`;
+function drawToon(p,[,,C,SH,E1,E2]){
+ const line=`stroke="${O}" stroke-width="4.500" stroke-linejoin="round"`;
+ const ears={floppy:`<path d="M72 44C34 16 2 52 9 98 14 128 42 126 50 100 55 84 60 74 68 64z" fill="${E1}" ${line}/><path d="M168 44C196 6 238 14 236 44 234 64 212 58 200 66 190 72 182 74 172 66z" fill="${E2}" ${line}/>`,
+  round:`<g ${line}><circle cx="62" cy="40" r="27" fill="${E1}"/><circle cx="180" cy="36" r="24" fill="${E2}"/></g><circle cx="63" cy="42" r="13" fill="#FFC2B8"/><circle cx="179" cy="39" r="11" fill="#FFC2B8"/>`,
+  fold:`<path d="M60 66C38 44 32 24 40 10 62 8 88 20 102 36z" fill="${E1}" ${line}/><path d="M40 10C20 20 14 40 22 56 40 52 52 34 40 10z" fill="${E2}" ${line}/><path d="M180 66c22-22 28-42 20-56-22-2-48 10-62 26z" fill="${E1}" ${line}/><path d="M200 10c20 10 26 30 18 46-18-4-30-22-18-46z" fill="${E2}" ${line}/>`,
+  curly:puffs([[62,46,17],[44,64,18],[34,88,18],[40,112,16]],E1)+puffs([[178,46,17],[196,64,18],[206,88,18],[200,112,16]],E2)};
+ const tails={curl:noodle('M150 200C202 210 216 176 198 160 184 150 170 166 184 176',SH),fluffy:noodle('M150 202Q184 206 194 184',SH)+puffs([[196,182,14],[211,167,15],[196,153,14]],SH),
+  bobble:puffs([[168,200,15]],SH),long:noodle('M150 202C190 214 170 178 194 180 220 180 194 146 216 134',SH,10)};
+ const star='<path d="M120 176l5.500 11 12 1.700-8.700 8.500 2 12-10.800-5.700-10.800 5.700 2-12-8.700-8.500 12-1.700z" fill="#FFB800"/>';
+ return `<svg class="pup toon" viewBox="0 0 240 262" aria-hidden="true">
+<ellipse cx="120" cy="256" rx="72" ry="6" fill="${O}" opacity=".18"/>
+<g class="tail">${tails[p.tail]||tails.curl}</g>
+${p.wear==='cape'?`<path d="M92 150Q46 200 42 240 58 232 74 242 92 232 120 240 148 232 166 242 182 232 198 240 194 200 148 150z" fill="var(--scarf)" ${line}/>`:''}
+<g class="legL">${noodle('M102 208Q90 226 96 246',C)}<path d="M66 253q0-19 21-19 20 0 20 19z" fill="${C}" ${line}/></g>
+<g class="legR">${noodle('M138 208Q150 226 144 246',SH)}<path d="M133 253q0-19 20-19 21 0 21 19z" fill="${SH}" ${line}/></g>
+<g class="armL">${noodle('M92 170Q60 176 60 204',C)}<circle cx="60" cy="206" r="11" fill="#FFF0D6" ${line}/></g>
+<path d="M120 138C150 138 160 172 157 198 153 224 87 224 83 198 80 172 90 138 120 138z" fill="${C}" ${line}/>
+<ellipse cx="120" cy="192" rx="23" ry="21" fill="#FFF0D6"/>${patch(134,196,19,17,14,E1)}
+${p.marks==='spots'?`<g fill="${E1}"><circle cx="94" cy="186" r="5"/><circle cx="146" cy="180" r="5"/><circle cx="98" cy="204" r="4"/></g>`:''}${p.marks==='star'?star:''}
+<g class="armR">${noodle('M148 170Q180 176 180 204',SH)}<circle cx="180" cy="206" r="11" fill="#FFF0D6" ${line}/></g>
+<g transform="translate(33.600 34) scale(.72)">${WEAR[p.wear]||WEAR.scarf}</g>
+<g class="head"><g class="ears">${ears[p.ears]||ears.floppy}</g>
+<path d="M98 32L92 8 110 20 118 1 130 19 148 7 144 32z" fill="${E1}" ${line}/>
+<path d="M120 22C168 18 188 56 186 92 185 128 160 146 120 146 80 146 55 128 54 92 52 56 72 26 120 22z" fill="${C}" ${line}/>
+${patch(68,42,26,20,-20,SH)}
+${p.marks==='patch'?`<ellipse cx="149" cy="77" rx="29" ry="32" fill="${E1}"/>`:''}
+${p.marks==='spots'?`<g fill="${E1}"><circle cx="166" cy="50" r="6"/><circle cx="154" cy="38" r="5"/><circle cx="173" cy="66" r="4"/><circle cx="66" cy="104" r="5"/></g>`:''}
+<ellipse cx="68" cy="114" rx="10" ry="7" fill="#FF8A8A" opacity=".7"/><ellipse cx="172" cy="114" rx="10" ry="7" fill="#FF8A8A" opacity=".7"/>
+<g class="mouth"><path d="M98 124h44q-2 27-22 27t-22-27z" fill="#8C1F3F" ${line}/><ellipse cx="120" cy="144" rx="11" ry="5" fill="#FF8A9B"/></g>
+<path d="M112 128h15v11q-7 4-15 0z" fill="#fff" stroke="${O}" stroke-width="3"/>
+<g fill="#FFF0D6" ${line}><path d="M120 106C112 94 84 98 84 116 84 134 110 136 120 126 130 136 156 134 156 116 156 98 128 94 120 106z"/></g>
+<g fill="${SH}"><circle cx="96" cy="114" r="2.500"/><circle cx="101" cy="121" r="2.500"/><circle cx="144" cy="114" r="2.500"/><circle cx="139" cy="121" r="2.500"/></g>
+<g class="eyes"><circle cx="97" cy="77" r="22" fill="#fff" ${line}/><circle cx="145" cy="79" r="17" fill="#fff" ${line}/><circle cx="101" cy="80" r="12" fill="#17A398"/><circle cx="142" cy="81" r="10" fill="#17A398"/><circle cx="101" cy="80" r="6.500" fill="${O}"/><circle cx="142" cy="81" r="5.500" fill="${O}"/><circle cx="105" cy="75" r="4" fill="#fff"/><circle cx="145" cy="77" r="3.300" fill="#fff"/></g>
+<g class="shut" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"><path d="M80 80q17 13 34 0M132 81q13 10 26 0"/></g>
+<g class="brows" fill="none" stroke="${O}" stroke-width="5.500" stroke-linecap="round"><path d="M78 50q14-12 30-4M136 52q12-8 24 2"/></g>
+<ellipse cx="120" cy="102" rx="17" ry="13" fill="#E5322D" ${line}/><ellipse cx="114" cy="97" rx="5" ry="3" fill="#fff" opacity=".85"/></g></svg>`}
 function drawPup(p){const f=PARTS.fur.find(x=>x[0]===p.fur)||PARTS.fur[0],[,,C,SH,E1,E2]=f,has=(o,k,d)=>o[k]||o[d];
  const tint=t=>t.replaceAll('"E1"',`"${E1}"`).replaceAll('"E2"',`"${E2}"`).replaceAll('"SH"',`"${SH}"`);
+ if(p.look==='toon')return drawToon(p,f);
  return `<svg class="pup" viewBox="0 0 240 262" aria-hidden="true">
 <ellipse cx="120" cy="254" rx="78" ry="8" fill="#3B1F4A" opacity=".18"/>
 <g class="tail">${tint(has(TAILS,p.tail,'curl'))}</g>
@@ -147,14 +190,14 @@ async function cheer(extra=''){star();sfx.win();const p=rnd(PRAISE);
  let skip;const tapped=new Promise(r=>skip=r);const t0=Date.now();over.onclick=()=>{if(Date.now()-t0>900)skip()};
  await Promise.race([tapped,Promise.all([say(p.replace('#',who())+' '+extra,{mood:'happy',pitch:1.5}),new Promise(r=>setTimeout(r,2200))])]);
  hush();pup('');shut()}
-async function giveSticker(){
+async function giveSticker(why='You finished the quiz!',again=['quiz']){
  over.style.setProperty('--o','#FFB3CB');over.innerHTML=`<h2>A present for you!</h2><button class="gift" id="gift" aria-label="Open the present">🎁</button><p>Tap to open it</p>`;over.hidden=false;
- say(`Amazing, ${who()}! You finished the quiz! I have a present for you. Tap to open it!`,{mood:'happy'});
+ say(`Amazing, ${who()}! ${why} I have a present for you. Tap to open it!`,{mood:'happy'});
  await new Promise(r=>$('#gift').onclick=r);
  const left=STICKERS.filter(s=>!S.stickers.includes(s[0])),s=rnd(left.length?left:STICKERS);if(left.length)S.stickers.push(s[0]);save();sfx.win();
  over.innerHTML=confetti()+`<h2 class="pop">${left.length?'New sticker!':'Hooray!'}</h2><div class="gift pop">${s[1]}</div><p>${cap(s[0])}</p><button class="btn dark" id="again">Play again</button><button class="btn" id="book">My stickers</button>`;
  say(`Wow! ${cap(an(s[0]))}! It is in your sticker book.`,{mood:'happy'});
- return new Promise(r=>{$('#again').onclick=()=>{shut();r('quiz')};$('#book').onclick=()=>{shut();r('stickers')}})}
+ return new Promise(r=>{$('#again').onclick=()=>{shut();r(again)};$('#book').onclick=()=>{shut();r(['stickers'])}})}
 
 /* ---------- moving between screens ---------- */
 const TABS=[['home','Home',I.home],['abc','ABC','<b>Aa</b>'],['num','123','<b>12</b>'],['rhymes','Rhymes',I.note],['quiz','Quiz',I.ask]];
@@ -183,7 +226,7 @@ const SCREENS={
    <g><rect x="46" y="190" width="12" height="54" rx="4" fill="#8A5230"/><circle cx="52" cy="172" r="32" fill="#3E9A52"/><path d="M52 140a32 32 0 0 1 0 64 40 40 0 0 0 0-64z" fill="#2f7a3d"/><circle cx="40" cy="166" r="5" fill="#E5322D"/><circle cx="58" cy="184" r="5" fill="#E5322D"/><circle cx="60" cy="158" r="5" fill="#E5322D"/></g>
    <g><path d="M318 262v-46l34-26 34 26v46z" fill="#E8336D"/><path d="M310 220l42-34 42 34-6 8-36-29-36 29z" fill="#8C1F3F"/><path d="M338 262v-22a14 14 0 0 1 28 0v22z" fill="#3B1F4A"/></g>
    <path d="M-20 288Q100 262 220 280T420 272V330H-20z" fill="#4FA85B"/></svg>
-   <div class="bub" id="bub" aria-live="polite">Tap me, ${esc(S.name)}!</div><button class="big" id="toffee" aria-label="Play with your puppy">${PUP}</button><button class="dress" data-go="build" aria-label="Change my puppy">${I.brush}Puppy</button></div>
+   <div class="bub" id="bub" aria-live="polite">Tap me, ${esc(S.name)}!</div><button class="big" id="toffee" aria-label="Play with your puppy">${PUP}</button><button class="dress play" data-go="games">${I.ball}Games</button><button class="dress" data-go="build" aria-label="Change my puppy">${I.brush}Puppy</button></div>
    <div class="tiles">${T.map(t=>`<button data-go="${t[0]}"><svg viewBox="0 0 48 42">${t[2]}</svg>${t[1]}</button>`).join('')}</div>`;
   const L=[['Hee hee! That tickles!','happy'],['Watch me spin!','spin'],["Let's dance!",'dance'],['Can you hop like a bunny?','happy'],['Can you roar like a lion?','talk'],['Can you touch your toes?','talk'],
    ['Can you flap like a bird?','dance'],['Can you clap three times?','happy'],['You are my best friend, #!','happy'],['Give me a high five, #!','happy'],['Can you stand on one leg?','dance'],['What did you eat today? I like bones!','talk']];
@@ -268,7 +311,7 @@ async function practise(w){const b=$('#mic');if(b.classList.contains('on'))retur
 SCREENS.build=(part='fur')=>{
  if(!S.pup){S.pup={...PLAIN};save();say(`Hello ${who()}! Let's make your very own puppy! What colour shall I be?`,{mood:'happy'})}
  else say(PARTS.ask[part]);
- const TAB=[['fur','Fur'],['ears','Ears'],['tail','Tail'],['marks','Spots'],['wear','Wear']];
+ const TAB=[['look','Look'],['fur','Fur'],['ears','Ears'],['tail','Tail'],['marks','Spots'],['wear','Wear']];
  view.innerHTML=`<div class="stage" id="stage">${PUP}</div><div class="parts">${TAB.map(t=>`<button data-go="build" data-arg="${t[0]}" class="${t[0]===part?'on':''}">${t[1]}</button>`).join('')}</div>
   <div class="picks"></div><div class="foot"><div><button class="btn" id="dice">Surprise!</button><button class="btn dark" id="named">Name me</button></div></div>`;
  const list=()=>{const m=mine();$('.picks').innerHTML=PARTS[part].map(o=>`<button data-v="${o[0]}" aria-label="${o[1]}" class="${m[part]===o[0]?'on':''}">${drawPup({...m,[part]:o[0]})}</button>`).join('')
@@ -307,7 +350,7 @@ async function round(topic){
  const kinds=topic==='mix'?mix(Object.keys(MAKE)).slice(0,ROUND):Array(ROUND).fill(topic),seen=new Set();
  for(let k=0;k<ROUND;k++){let q,tries=0;do q=MAKE[kinds[k]](S.choices);while(seen.has(q.ask+q.tell)&&tries++<25);seen.add(q.ask+q.tell);q.o=mix(q.o);
   if(!await question(q,kinds[k],k))return}
- if(here!=='quiz')return;go(await giveSticker())}
+ if(here!=='quiz')return;go(...await giveSticker())}
 function question(q,kind,k){return new Promise(res=>{
  view.innerHTML=`<div class="q"><div class="bar">${Array.from({length:ROUND},(_,i)=>`<i class="${i<=k?'on':''}"></i>`).join('')}</div>
   <div class="ask"><h2>${esc(q.ask)}</h2><div class="show">${q.show}</div></div>
